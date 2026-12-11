@@ -338,6 +338,7 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .mover button:disabled{opacity:.35;cursor:default}
 @media (max-width:920px){
   .ped{grid-template-columns:44px minmax(0,1fr);align-items:start}
+  .ped .tn{align-items:flex-start}
   .ped.nopos{grid-template-columns:minmax(0,1fr)}
   .ped .pe,.ped .pa{grid-column:1/-1}
   .ped .pe{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px;border-top:1px solid var(--line-2);padding-top:10px}
@@ -350,6 +351,27 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pdone .tscroll{margin-top:14px}
 #pedDlg{width:min(500px,calc(100vw - 32px))}
 .dlg textarea{flex:1;min-width:0;width:100%;min-height:62px;resize:vertical;border:0;background:transparent;color:var(--ink);font:15px/1.45 var(--f-body);padding:9px 10px;outline:none}
+.pescolha{display:flex;align-items:flex-start;gap:12px}
+.pescolha > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative}
+.pescolha .thumb{width:72px;height:72px;border-radius:10px;border-color:var(--line)}
+.pitem{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin-top:12px}
+.pitem-h{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:2px}
+.pitem-h .xbtn{width:30px;height:30px}
+.dlg .pitem .fields{grid-template-columns:1fr 1fr;margin:12px 0 0;gap:12px}
+#pItens + .under{justify-content:space-between}
+#pedDlg{padding-bottom:0}
+#pedDlg .foot{position:sticky;bottom:0;z-index:2;background:var(--panel);border-top:1px solid var(--line-2);margin:14px -22px 0;padding:12px 22px 16px}
+@media (max-width:760px){#pedDlg .foot .btn{padding-left:13px;padding-right:13px}#pedDlg .foot .btn.primary{flex:1 1 auto}}
+.pits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ped .pits{margin-bottom:7px}
+.pits li{display:flex;align-items:center;gap:10px;font-weight:600;overflow-wrap:anywhere}
+.pits .thumb,.ped .pits .thumb{width:40px;height:40px;border-radius:8px}
+.pits small{display:block;font:12.5px var(--f-body);color:var(--muted)}
+.plist{position:absolute;z-index:3;left:0;right:0;top:44px;max-height:214px;overflow-y:auto;margin:0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line-3);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.plist li{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;overflow-wrap:anywhere}
+.plist li[aria-selected="true"]{background:var(--accent-soft)}
+.plist .thumb,.ped .tn > .thumb{width:56px;height:56px;border-radius:9px}
+.thumb.vazia{display:grid;place-items:center;color:var(--muted)}
 .dlg details.more{border-top:1px solid var(--line-2);padding-top:12px}
 .dlg details.more summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--accent)}
 .dlg .foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
@@ -736,15 +758,16 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <dialog class="dlg" id="sellDlg" aria-labelledby="sellTitle">
   <form id="sellForm">
     <h2 id="sellTitle">Registrar venda</h2>
-    <div class="hint" id="sellNome"></div>
+    <div class="tn" style="margin-top:8px"><span class="thumb xl" id="sellFoto" hidden></span><div class="hint" id="sellNome"></div></div>
+    <ul class="pits" id="sellItens" style="margin-top:12px" hidden></ul>
     <div class="fields">
-      <div class="field"><label class="lbl" for="v-qtd">Quantidade</label>
+      <div class="field" id="sellQtdF"><label class="lbl" for="v-qtd">Quantidade</label>
         <div class="stepper"><button type="button" data-vstep="-1" aria-label="Menos uma peça">−</button><input id="v-qtd" type="text" inputmode="numeric"><button type="button" data-vstep="1" aria-label="Mais uma peça">+</button></div></div>
       <div class="field"><label class="lbl" for="v-data">Data</label>
         <div class="inp"><input id="v-data" type="date"></div></div>
       <div class="field wide"><label class="lbl" for="v-canal">Onde vendeu</label>
         <div class="inp name"><select id="v-canal"></select></div></div>
-      <div class="field wide"><label class="lbl" for="v-preco">Preço de cada peça</label>
+      <div class="field wide" id="sellPrecoF"><label class="lbl" for="v-preco">Preço de cada peça</label>
         <div class="inp"><span class="u pre">R$</span><input id="v-preco" class="num" type="text" inputmode="decimal"></div>
         <span class="hint">Preço anunciado. Deixe vazio para usar o preço sugerido.</span></div>
     </div>
@@ -760,14 +783,13 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <dialog class="dlg" id="pedDlg" aria-labelledby="pedTitle">
   <form id="pedForm" novalidate>
     <h2 id="pedTitle">Novo pedido</h2>
+    <div class="field" style="margin-top:14px"><label class="lbl" for="p-cliente">Cliente</label>
+      <div class="inp"><input id="p-cliente" type="text" list="pCliSug" autocomplete="off" placeholder="Ex.: Ana"></div></div>
+    <div id="pItens"></div>
+    <div class="under"><button class="add" type="button" id="pAddItem">+ Outro produto</button><span class="hint" id="pPrecoHint"></span></div>
     <div class="fields">
-      <div class="field wide"><label class="lbl" for="p-cliente">Cliente</label>
-        <div class="inp"><input id="p-cliente" type="text" list="pCliSug" autocomplete="off" placeholder="Ex.: Ana"></div></div>
-      <div class="field wide"><label class="lbl" for="p-peca">Peça</label>
-        <div class="inp"><input id="p-peca" type="text" list="pPecaSug" autocomplete="off" placeholder="Escolha um modelo salvo ou escreva"></div>
-        <span class="hint" id="pPecaHint"></span></div>
-      <div class="field"><label class="lbl" for="p-qtd">Quantidade</label>
-        <div class="stepper"><button type="button" data-pstep="-1" aria-label="Menos uma peça">−</button><input id="p-qtd" type="text" inputmode="numeric"><button type="button" data-pstep="1" aria-label="Mais uma peça">+</button></div></div>
+      <div class="field"><label class="lbl" for="p-criado">Data do pedido</label>
+        <div class="inp"><input id="p-criado" type="date"></div></div>
       <div class="field"><label class="lbl" for="p-entrega">Data de entrega</label>
         <div class="inp"><input id="p-entrega" type="date"></div></div>
     </div>
@@ -777,31 +799,20 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div class="fields">
         <div class="field wide"><label class="lbl" for="p-obs">Observações</label>
           <div class="inp"><textarea id="p-obs" placeholder="Cor, tamanho, nome gravado, telefone…"></textarea></div></div>
-        <div class="field"><label class="lbl" for="p-preco">Preço de cada peça</label>
-          <div class="inp"><span class="u pre">R$</span><input id="p-preco" class="num" type="text" inputmode="decimal"></div>
-          <span class="hint" id="pPrecoHint"></span></div>
         <div class="field"><label class="lbl" for="p-pago">Quanto já pagou</label>
           <div class="inp"><span class="u pre">R$</span><input id="p-pago" class="num" type="text" inputmode="decimal" placeholder="0,00"></div>
           <span class="hint"><button class="link" type="button" id="pPagoTudo">Pagou tudo</button></span></div>
         <div class="field"><label class="lbl" for="p-canal">Onde vendeu</label>
           <div class="inp"><select id="p-canal"></select></div></div>
-        <div class="field"><label class="lbl" for="p-criado">Data do pedido</label>
-          <div class="inp"><input id="p-criado" type="date"></div></div>
-        <div class="field"><span class="lbl">Tempo total de impressão</span>
-          <div class="time">
-            <div class="inp"><input id="p-h" class="num" type="text" inputmode="numeric" aria-label="Horas"><span class="u">h</span></div>
-            <div class="inp"><input id="p-min" class="num" type="text" inputmode="numeric" aria-label="Minutos"><span class="u">min</span></div>
-          </div></div>
         <div class="field"><label class="lbl" for="p-status">Etapa</label>
           <div class="inp"><select id="p-status"><option value="fila">Na fila</option><option value="imprimindo">Imprimindo</option><option value="pronto">Pronto</option></select></div></div>
       </div>
     </details>
-    <datalist id="pPecaSug"></datalist><datalist id="pCliSug"></datalist>
+    <datalist id="pCliSug"></datalist>
     <div class="gate-err" id="pErr" role="alert"></div>
     <div class="foot">
       <button class="btn del" type="button" id="pDel">Excluir</button>
       <button class="btn" type="button" id="pCancel">Cancelar</button>
-      <button class="btn" type="button" id="pMais" title="Salva e continua com o mesmo cliente e a mesma data">Salvar e pôr outra peça</button>
       <button class="btn primary" type="submit" id="pSave">Salvar pedido</button>
     </div>
   </form>
@@ -1261,36 +1272,53 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   var pad = function(x){ return String(x).padStart(2, '0'); };
   function hoje(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   var r2 = function(v){ return Math.round(v * 100) / 100; };
-  var sellIdx = null, sellPed = null;  // sellPed: order being delivered, when the sale comes from the queue
-  function sellCalc(){
-    var m = saved[sellIdx], c = byId(state.cfg.canais, $('v-canal').value); if (!m || !c) return null;
+  // sellPed: order being delivered, when the sale comes from the queue.
+  // sellVarios: positions of the order's products to sell together, when it has more than one.
+  var sellIdx = null, sellPed = null, sellVarios = null;
+  function vendaDe(idx, canalId, preco, qtd){
+    var m = saved[idx], c = byId(state.cfg.canais, canalId); if (!m || !c) return null;
     var st = clone(state); st.modelo = clone(m.modelo); st.precos = {};
     var r = calc(st);
-    return { m: m, c: c, r: r, ch: canal(c, r, st, $('v-preco').value), q: Math.max(1, Math.round(n($('v-qtd').value)) || 1) };
+    return { m: m, c: c, r: r, ch: canal(c, r, st, preco), q: Math.max(1, Math.round(n(qtd)) || 1) };
   }
+  // The sales this dialog will register (one per product), or null when the channel's fees make it impossible.
+  function sellCalc(){
+    var cid = $('v-canal').value, its = sellVarios ? itensDe(vivo(sellPed)) : null;
+    var xs = sellVarios
+      ? sellVarios.filter(function(k){ return its[k]; }).map(function(k){ var x = vendaDe(modeloIdx(its[k].peca), cid, its[k].preco, its[k].qtd); if (x) x.k = k; return x; })
+      : [vendaDe(sellIdx, cid, $('v-preco').value, $('v-qtd').value)];
+    return xs.length && xs.every(function(x){ return x && !x.ch.invalid; }) ? xs : null;
+  }
+  var somaX = function(xs, f){ return xs.reduce(function(a, x){ return a + f(x); }, 0); };
+  var lucroX = function(x){ return x.ch.lucro * x.q; }, qtdX = function(x){ return x.q; };
   function sellPreview(){
-    var x = sellCalc(), el = $('sellPrev');
-    if (!x || x.ch.invalid) { el.textContent = 'As taxas deste canal somam 100% ou mais. Revise em Configurações.'; return; }
-    $('v-preco').placeholder = num2.format(x.ch.sug);
-    var cl = x.ch.lucro >= 0 ? 'pos' : 'neg';
-    el.innerHTML = (x.q > 1 ? x.q + ' peças · ' : '') + 'Você recebe <b>' + money(x.ch.rec * x.q) + '</b> · lucro <b class="' + cl + '">' + money(x.ch.lucro * x.q) + '</b>';
+    var xs = sellCalc(), el = $('sellPrev');
+    if (!xs) { el.textContent = 'As taxas deste canal somam 100% ou mais. Revise em Configurações.'; return; }
+    if (!sellVarios) $('v-preco').placeholder = num2.format(xs[0].ch.sug);
+    var q = somaX(xs, qtdX), lucro = somaX(xs, lucroX);
+    el.innerHTML = (q > 1 ? q + ' peças · ' : '') + 'Você recebe <b>' + money(somaX(xs, function(x){ return x.ch.rec * x.q; })) + '</b> · lucro <b class="' + (lucro >= 0 ? 'pos' : 'neg') + '">' + money(lucro) + '</b>';
   }
-  function openSell(i, ped){
+  function openSell(i, ped, varios){
     var cs = state.cfg.canais;
     if (!cs.length) { toast('Cadastre um canal de venda em Configurações primeiro.', true); return; }
-    sellIdx = i; sellPed = ped || null;
-    $('sellNome').textContent = saved[i].modelo.nome || 'Peça sem nome';
+    sellIdx = i; sellPed = ped || null; sellVarios = varios || null;
+    $('sellNome').textContent = varios ? ped.cliente || '' : (saved[i].modelo.nome || 'Peça sem nome') + (ped && ped.cliente ? ' · ' + ped.cliente : '');
+    poeFoto($('sellFoto'), varios ? '' : saved[i].modelo.foto);
     $('v-canal').innerHTML = cs.map(function(c){ return '<option value="' + c.id + '">' + esc(c.nome || 'Canal sem nome') + '</option>'; }).join('');
     $('v-canal').value = byId(cs, state.ultimoCanal) ? state.ultimoCanal : cs[0].id;
     $('v-qtd').value = '1'; $('v-preco').value = ''; $('v-data').value = hoje();
     $('sellTitle').textContent = ped ? 'Entregar e registrar venda' : 'Registrar venda';
     $('sellSkip').hidden = !ped;
+    $('sellQtdF').hidden = $('sellPrecoF').hidden = !!varios; $('sellItens').hidden = !varios;
     if (ped) {
-      $('sellNome').textContent += ped.cliente ? ' · ' + ped.cliente : '';
       $('v-qtd').value = ped.qtd;
       if (ped.preco > 0) $('v-preco').value = precoStr(ped.preco);
       if (byId(cs, ped.canal)) $('v-canal').value = ped.canal;
     }
+    if (varios) $('sellItens').innerHTML = itensDe(ped).map(function(it, k){
+      return itemLi(it, varios.indexOf(k) >= 0 ? (it.preco > 0 ? money(it.preco) + ' cada' : 'preço sugerido')
+        : modeloIdx(it.peca) < 0 ? 'Não entra em Vendas: não está em Modelos salvos.' : 'Venda já registrada.');
+    }).join('');
     sellPreview(); $('sellDlg').showModal();
   }
   $('sellForm').addEventListener('input', sellPreview);
@@ -1301,25 +1329,29 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   $('sellCancel').onclick = function(){ $('sellDlg').close(); };
   $('sellForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var x = sellCalc(); if (!x || x.ch.invalid) return;
-    var base = x.ch.P * (1 - n(x.c.desc) / 100), nome = x.m.modelo.nome || 'Peça sem nome';
-    var vid = uid();
-    vendas.unshift({ id: vid, data: $('v-data').value || hoje(), nome: nome, qtd: x.q, canal: x.c.nome || 'Canal sem nome',
-      preco: r2(x.ch.P), bruto: r2(base * x.q), recebido: r2(x.ch.rec * x.q), custo: r2(x.r.custo * x.q), lucro: r2(x.ch.lucro * x.q) });
+    var xs = sellCalc(); if (!xs) return;
+    var data = $('v-data').value || hoje(), ped = sellPed ? vivo(sellPed) : null, c = xs[0].c;
+    xs.slice().reverse().forEach(function(x){
+      var base = x.ch.P * (1 - n(c.desc) / 100), vid = uid();
+      vendas.unshift({ id: vid, data: data, nome: x.m.modelo.nome || 'Peça sem nome', qtd: x.q, canal: c.nome || 'Canal sem nome',
+        preco: r2(x.ch.P), bruto: r2(base * x.q), recebido: r2(x.ch.rec * x.q), custo: r2(x.r.custo * x.q), lucro: r2(lucroX(x)) });
+      // The sale is what was really charged, so the order follows it.
+      if (ped) Object.assign(itensDe(ped)[x.k || 0], { vendaId: vid, qtd: x.q, preco: r2(x.ch.P) });
+    });
     vendas.sort(function(a, b){ return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
-    state.ultimoCanal = x.c.id;
-    if (sellPed) {  // the sale is what was really charged, so the order follows it and counts as paid
-      var ped = Object.assign(vivo(sellPed), { vendaId: vid, qtd: x.q, preco: r2(x.ch.P), canal: x.c.id });
-      ped.pago = totalPed(ped); entregue(ped, $('v-data').value);
-    }
+    state.ultimoCanal = c.id;
+    if (ped) { ped.canal = c.id; ped.pago = totalPed(ped); entregue(ped, data); }
     store(KEY_VENDAS, vendas); store(KEY_STATE, state); flushFile(); renderVendas();
     $('sellDlg').close();
-    toast('Venda registrada: ' + x.q + '× ' + nome + ', lucro de ' + money(x.ch.lucro * x.q) + '.');
+    toast((xs.length > 1 ? 'Vendas registradas: ' + plural(somaX(xs, qtdX), 'peça', 'peças') : 'Venda registrada: ' + xs[0].q + '× ' + (xs[0].m.modelo.nome || 'Peça sem nome')) +
+      ', lucro de ' + money(somaX(xs, lucroX)) + '.');
   });
 
   /* ---------- orders page (queue) ---------- */
   // Order: { id, criado, cliente, peca, qtd, entrega, obs, preco, pago, canal, horas, status, entregueEm, vendaId }.
-  // `peca` links to the saved model with the same name; `horas` is the print time of the whole order.
+  // `peca` links to the saved model with the same name; `horas` is the print time of all its pieces.
+  // An order with more products keeps the others in `mais`: [{ peca, qtd, preco, horas, vendaId }]. The first one stays in
+  // the order itself, so orders saved before this existed need no conversion. Always read products through itensDe().
   var ETAPA = { fila: ['neu', 'Na fila'], imprimindo: ['run', 'Imprimindo'], pronto: ['ok', 'Pronto'] };
   var dia = function(s){ return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); };
   var isoDia = function(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -1332,11 +1364,19 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function modeloIdx(nome){ nome = (nome || '').trim(); return nome ? saved.findIndex(function(m){ return (m.modelo.nome || '').trim() === nome; }) : -1; }
   function salvaPedidos(){ store(KEY_PEDIDOS, pedidos); flushFile(); renderPedidos(); }
 
+  function itensDe(p){ return [p].concat(p.mais || []); }
+  var somaItens = function(p, f){ return itensDe(p).reduce(function(a, it){ return a + (it[f] || 0); }, 0); };
+  var todos = function(p, f){ return itensDe(p).every(function(it){ return it[f] > 0; }); };
+  var nomePed = function(p){ return p.peca + (p.mais && p.mais.length ? ' e mais ' + p.mais.length : ''); };
+  function itemLi(it, extra){
+    var i = modeloIdx(it.peca), fc = i >= 0 ? fotoCss(saved[i].modelo.foto) : '';
+    return '<li>' + (fc ? '<span class="thumb" style="' + fc + '"></span>' : '') + '<span>' + it.qtd + '× ' + esc(it.peca) + (extra ? '<small>' + extra + '</small>' : '') + '</span></li>';
+  }
+
   // What the customer pays in total (channel discount included), or null when no price was set.
   function totalPed(p){
-    if (!(p.preco > 0)) return null;
-    var c = byId(state.cfg.canais, p.canal);
-    return r2(p.preco * p.qtd * (1 - (c ? n(c.desc) : 0) / 100));
+    var c = byId(state.cfg.canais, p.canal), t = itensDe(p).reduce(function(a, it){ return a + (it.preco > 0 ? it.preco * it.qtd : 0); }, 0);
+    return t > 0 ? r2(t * (1 - (c ? n(c.desc) : 0) / 100)) : null;
   }
   var faltaPagar = function(p){ var t = totalPed(p); return t == null ? 0 : Math.max(0, r2(t - (p.pago || 0))); };
   // Expected finish day after `h` hours of printing, at the daily hours set in Configurações.
@@ -1344,7 +1384,7 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   // Walk the queue in order, adding up print time: { order id: expected day }.
   function previsoes(){
     var soma = 0, out = {};
-    pedidos.filter(naProducao).forEach(function(p){ soma += p.horas || 0; if (p.horas > 0) out[p.id] = diaPronto(soma); });
+    pedidos.filter(naProducao).forEach(function(p){ var h = somaItens(p, 'horas'); soma += h; if (h > 0) out[p.id] = diaPronto(soma); });
     return out;
   }
   function prazoPill(p, prev){
@@ -1358,17 +1398,17 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   }
   function pedCard(p, pos, o){
     var i = modeloIdx(p.peca), fc = i >= 0 ? fotoCss(saved[i].modelo.foto) : '', c = byId(state.cfg.canais, p.canal);
-    var falta = faltaPagar(p), t = totalPed(p), late = p.entrega && faltam(p.entrega) < 0, et = ETAPA[p.status];
+    var falta = faltaPagar(p), t = totalPed(p), hs = somaItens(p, 'horas'), varios = itensDe(p).length > 1, late = p.entrega && faltam(p.entrega) < 0, et = ETAPA[p.status];
     var acao = { fila: ['imprimindo', 'Começar'], imprimindo: ['pronto', 'Ficou pronto'], pronto: ['entregue', 'Entregar'] }[p.status];
     return '<li class="ped' + (pos ? '' : ' nopos') + (pos === 1 ? ' first' : '') + (p.status === 'imprimindo' ? ' run' : '') + (late ? ' late' : '') + '" data-id="' + esc(p.id) + '">' +
       (pos ? '<span class="pos" title="Posição na fila">' + pos + 'º</span>' : '') +
-      '<div class="tn">' + (fc ? '<span class="thumb lg" style="' + fc + '"></span>' : '') + '<div>' +
-        '<div class="pn">' + p.qtd + '× ' + esc(p.peca) + '</div>' +
+      '<div class="tn">' + (fc && !varios ? '<span class="thumb" style="' + fc + '"></span>' : '') + '<div>' +
+        (varios ? '<ul class="pits">' + itensDe(p).map(function(it){ return itemLi(it); }).join('') + '</ul>' : '<div class="pn">' + p.qtd + '× ' + esc(p.peca) + '</div>') +
         '<div class="pc">' + (p.cliente ? '<b>' + esc(p.cliente) + '</b> · ' : '') + 'pediu em ' + curta(p.criado) + (c ? ' · ' + esc(c.nome) : '') + '</div>' +
         (p.obs ? '<div class="po">' + esc(p.obs) + '</div>' : '') +
         '<div class="pt"><span class="pill ' + et[0] + '">' + et[1] + '</span>' +
-          (p.horas > 0 && pos ? '<span class="pill neu">' + fmtTime(p.horas) + ' de impressão</span>' : '') +
-          (falta > 0 ? '<span class="pill low">falta receber ' + money(falta) + '</span>' : t != null ? '<span class="pill ok">✓ pago</span>' : '') + '</div>' +
+          (hs > 0 && pos ? '<span class="pill neu">' + fmtTime(hs) + ' de impressão</span>' : '') +
+          (falta > 0 ? '<span class="pill low">falta receber ' + money(falta) + '</span>' : t != null && todos(p, 'preco') ? '<span class="pill ok">✓ pago</span>' : '') + '</div>' +
       '</div></div>' +
       '<div class="pe"><span class="pe-l">Entrega</span>' + (p.entrega ? '<span class="pe-d">' + comSemana(p.entrega) + '</span>' : '') + prazoPill(p, o.prev) +
         (o.prev ? '<span class="pe-p">Pela fila, pronto por volta de ' + curta(o.prev) + '</span>' : '') + '</div>' +
@@ -1390,12 +1430,12 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
     var prox = abertos.filter(function(p){ return p.entrega; }).sort(porEntrega)[0];
     var horas = 0, semTempo = 0, pecas = 0, receber = 0;
-    fila.forEach(function(p){ horas += p.horas || 0; if (!(p.horas > 0)) semTempo++; });
-    abertos.forEach(function(p){ pecas += p.qtd; receber += faltaPagar(p); });
+    fila.forEach(function(p){ horas += somaItens(p, 'horas'); if (!todos(p, 'horas')) semTempo++; });
+    abertos.forEach(function(p){ pecas += somaItens(p, 'qtd'); receber += faltaPagar(p); });
     var fim = horas > 0 ? diaPronto(horas) : null;
     $('pKpi').innerHTML =
       kpi('Pedidos em aberto', abertos.length, atrasados ? plural(atrasados, 'atrasado', 'atrasados') : plural(pecas, 'peça', 'peças'), atrasados ? 'neg' : '') +
-      kpi('Próxima entrega', prox ? comSemana(prox.entrega) : '—', prox ? esc(prox.cliente || prox.peca) : 'nenhuma data marcada', prox && faltam(prox.entrega) < 0 ? 'neg' : '') +
+      kpi('Próxima entrega', prox ? comSemana(prox.entrega) : '—', prox ? esc(prox.cliente || nomePed(prox)) : 'nenhuma data marcada', prox && faltam(prox.entrega) < 0 ? 'neg' : '') +
       kpi('Falta imprimir', horas > 0 ? fmtTime(horas) : '—', semTempo ? plural(semTempo, 'pedido', 'pedidos') + ' sem tempo informado' : fim ? 'termina por volta de ' + curta(fim) : 'fila vazia') +
       kpi('Falta receber', money(receber), 'dos pedidos em aberto');
 
@@ -1417,7 +1457,7 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     $('pDone').innerHTML = '<table class="tbl"><tbody>' +
       feitos.slice().sort(function(a, b){ return (a.entregueEm || '') < (b.entregueEm || '') ? 1 : (a.entregueEm || '') > (b.entregueEm || '') ? -1 : 0; }).map(function(p){
         var dif = p.entrega && p.entregueEm ? Math.round((dia(p.entregueEm) - dia(p.entrega)) / 864e5) : null, falta = faltaPagar(p);
-        return '<tr data-id="' + esc(p.id) + '"><td class="nm">' + p.qtd + '× ' + esc(p.peca) + '<span class="s2">' + (p.cliente ? esc(p.cliente) + ' · ' : '') + (p.entregueEm ? 'entregue em ' + curta(p.entregueEm) + ' · ' : '') +
+        return '<tr data-id="' + esc(p.id) + '"><td class="nm">' + itensDe(p).map(function(it){ return it.qtd + '× ' + esc(it.peca); }).join('<br>') + '<span class="s2">' + (p.cliente ? esc(p.cliente) + ' · ' : '') + (p.entregueEm ? 'entregue em ' + curta(p.entregueEm) + ' · ' : '') +
             (dif == null ? 'sem prazo' : dif > 0 ? plural(dif, 'dia', 'dias') + ' depois do prazo' : 'no prazo') + (falta > 0 ? ' · falta receber ' + money(falta) : '') + '</span></td>' +
           '<td class="r"><button type="button" class="btn sm" data-pback>Reabrir</button> <button type="button" class="xbtn" data-pdel title="Excluir pedido" aria-label="Excluir pedido">×</button></td></tr>';
       }).join('') + '</tbody></table>';
@@ -1428,12 +1468,13 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   var vivo = function(p){ return byId(pedidos, p.id) || p; };
   function entregue(p, quando){ p = vivo(p); p.status = 'entregue'; p.entregueEm = quando || hoje(); salvaPedidos(); }
   function entregar(p){
-    var i = modeloIdx(p.peca);
-    var jaVendido = p.vendaId && byId(vendas, p.vendaId);  // reopened order whose sale is already in Vendas
-    if (!jaVendido && i >= 0 && state.cfg.canais.length) { openSell(i, p); return; }
+    var its = itensDe(p), fora = its.filter(function(it){ return modeloIdx(it.peca) < 0; }).length, pend = [];
+    // Products still to be sold: in Modelos salvos and without a sale yet (a reopened order may already have it).
+    its.forEach(function(it, k){ if (modeloIdx(it.peca) >= 0 && !(it.vendaId && byId(vendas, it.vendaId))) pend.push(k); });
+    if (pend.length && state.cfg.canais.length) { if (its.length > 1) openSell(null, p, pend); else openSell(modeloIdx(p.peca), p); return; }
     entregue(p);
-    toast(jaVendido ? 'Pedido entregue. A venda já estava registrada.' : i < 0
-      ? 'Pedido entregue. A venda não foi registrada porque "' + p.peca + '" não está em Modelos salvos.' : 'Pedido entregue.');
+    toast(!fora ? 'Pedido entregue.' + (pend.length ? '' : ' A venda já estava registrada.')
+      : 'Pedido entregue. ' + (its.length > 1 ? 'O que não está em Modelos salvos não entra em Vendas.' : 'A venda não foi registrada porque "' + p.peca + '" não está em Modelos salvos.'));
   }
   $('sellSkip').onclick = function(){ if (!sellPed) return; entregue(sellPed); $('sellDlg').close(); toast('Pedido entregue, sem registrar venda.'); };
 
@@ -1441,7 +1482,7 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var b = e.target.closest('button'), box = b && b.closest('[data-id]'); if (!box) return;
     var p = byId(pedidos, box.dataset.id); if (!p) return;
     if (b.dataset.pgo === 'entregue') entregar(p);
-    else if (b.dataset.pgo) { p.status = b.dataset.pgo; salvaPedidos(); toast(p.peca + ': ' + ETAPA[p.status][1].toLowerCase() + '.'); }
+    else if (b.dataset.pgo) { p.status = b.dataset.pgo; salvaPedidos(); toast(nomePed(p) + ': ' + ETAPA[p.status][1].toLowerCase() + '.'); }
     else if (b.dataset.pmv) {
       // Swap with the neighbour in the production queue; ready and delivered orders in between keep their place.
       var fila = pedidos.filter(naProducao), o = fila[fila.indexOf(p) + (+b.dataset.pmv)]; if (!o) return;
@@ -1462,66 +1503,170 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function desarma(b){ if (!b.dataset.armed) return; delete b.dataset.armed; b.classList.remove('armed'); b.textContent = b.dataset.txt; }
   function tiraPedido(p){ pedidos = pedidos.filter(function(x){ return x.id !== p.id; }); salvaPedidos(); toast('Pedido excluído.'); }
 
-  /* order form */
-  var pedAtual = null, tempoManual = false;
-  var pQtd = function(){ return Math.max(1, Math.round(n($('p-qtd').value)) || 1); };
-  var pHoras = function(){ return r2(n($('p-h').value) + n($('p-min').value) / 60); };
+  /* order form: customer and dates once, plus one block per product */
+  var pedAtual = null;
+  var pRows = function(){ return [].slice.call($('pItens').children); };
+  var rQtd = function(r){ return Math.max(1, Math.round(n(fv(r, 'qtd').value)) || 1); };
+  var rHoras = function(r){ return r2(n(fv(r, 'h').value) + n(fv(r, 'min').value) / 60); };
+  var rVazia = function(r){ return !fv(r, 'peca').value.trim() && !fv(r, 'preco').value.trim(); };
+  function poeTempo(r, h){ var t = Math.round(h * 60); fv(r, 'h').value = t ? Math.floor(t / 60) : ''; fv(r, 'min').value = t ? t % 60 : ''; }
   // Print time and suggested price of the saved model with this name, or null.
   function doModelo(nome, qtd, canalId){
     var i = modeloIdx(nome); if (i < 0) return null;
     var st = clone(state); st.modelo = clone(saved[i].modelo); st.precos = {};
     var r = calc(st), c = byId(state.cfg.canais, canalId), ch = c ? canal(c, r, st) : null;
-    return { horas: r2(Math.ceil(qtd / r.u) * r.horas), preco: ch && !ch.invalid ? r2(ch.sug) : null };
+    return { horas: r2(Math.ceil(qtd / r.u) * r.horas), preco: ch && !ch.invalid ? r2(ch.sug) : null, foto: saved[i].modelo.foto };
   }
-  function poeTempo(h){ var t = Math.round(h * 60); $('p-h').value = t ? Math.floor(t / 60) : ''; $('p-min').value = t ? t % 60 : ''; }
+  function rItem(r){
+    var m = doModelo(fv(r, 'peca').value, rQtd(r), $('p-canal').value), preco = r2(n(fv(r, 'preco').value));
+    var it = { peca: fv(r, 'peca').value.trim(), qtd: rQtd(r), preco: preco > 0 ? preco : (m && m.preco) || 0, horas: rHoras(r) };
+    // A sale already registered only counts while the product is still the same one.
+    if (r.dataset.venda && r.dataset.vendaDe === it.peca) it.vendaId = r.dataset.venda;
+    return it;
+  }
+  var pSeq = 0;
+  function addItem(it){
+    it = it || {};
+    var r = document.createElement('div'), lid = 'pLista' + (++pSeq);
+    r.className = 'pitem'; if (it.vendaId) { r.dataset.venda = it.vendaId; r.dataset.vendaDe = it.peca; }
+    r.innerHTML =
+      '<div class="pitem-h"><span class="lbl" data-tit>Produto</span><button type="button" class="xbtn" data-idel title="Tirar este produto" aria-label="Tirar este produto">×</button></div>' +
+      '<div class="pescolha"><span class="thumb" data-foto role="img" aria-label="Foto do produto" hidden></span>' +
+        '<div><div class="inp"><input data-f="peca" type="text" role="combobox" aria-label="Produto" aria-expanded="false" aria-controls="' + lid + '" aria-autocomplete="list" autocomplete="off" placeholder="Escolha um modelo salvo ou escreva"></div>' +
+          '<ul class="plist" id="' + lid + '" role="listbox" aria-label="Modelos salvos" hidden></ul>' +
+          '<span class="hint" data-hint></span></div></div>' +
+      '<div class="fields">' +
+        '<div class="field"><span class="lbl">Quantidade</span><div class="stepper"><button type="button" data-pstep="-1" aria-label="Menos uma peça">−</button><input data-f="qtd" type="text" inputmode="numeric" aria-label="Quantidade"><button type="button" data-pstep="1" aria-label="Mais uma peça">+</button></div></div>' +
+        '<div class="field"><span class="lbl">Preço de cada peça</span><div class="inp"><span class="u pre">R$</span><input data-f="preco" class="num" type="text" inputmode="decimal" aria-label="Preço de cada peça"></div></div>' +
+        '<div class="field wide" data-tempo hidden><span class="lbl">Tempo de impressão de todas as peças</span><div class="time">' +
+          '<div class="inp"><input data-f="h" class="num" type="text" inputmode="numeric" aria-label="Horas"><span class="u">h</span></div>' +
+          '<div class="inp"><input data-f="min" class="num" type="text" inputmode="numeric" aria-label="Minutos"><span class="u">min</span></div></div></div>' +
+      '</div>';
+    fv(r, 'peca').value = it.peca || ''; fv(r, 'qtd').value = it.qtd || 1; fv(r, 'preco').value = it.preco > 0 ? precoStr(it.preco) : '';
+    // A stored time that differs from the model's was typed by hand: keep it.
+    var m = it.horas > 0 ? doModelo(it.peca, it.qtd, $('p-canal').value) : null;
+    if (it.horas > 0 && !(m && Math.abs(m.horas - it.horas) < 0.02)) { r.dataset.manual = '1'; poeTempo(r, it.horas); }
+    $('pItens').appendChild(r);
+    return r;
+  }
+  // Fills in what comes from the saved model; returns whether the suggested price is being used.
+  function itemSync(r){
+    var nome = fv(r, 'peca').value.trim(), m = doModelo(nome, rQtd(r), $('p-canal').value), man = !!r.dataset.manual;
+    if (!man) poeTempo(r, m ? m.horas : 0);
+    poeFoto(r.querySelector('[data-foto]'), m ? m.foto : '');
+    r.querySelector('[data-hint]').innerHTML = !nome ? '' : !m ? 'Não está em Modelos salvos. Dá para usar assim mesmo.'
+      : 'Modelo salvo' + (fotoCss(m.foto) ? '' : ', ainda sem foto') + ' · ' + fmtTime(rHoras(r)) + ' de impressão' + (man || r.dataset.abre ? '' : ' · <button class="link" type="button" data-mudar>mudar</button>');
+    r.querySelector('[data-tempo]').hidden = !nome || (!!m && !man && !r.dataset.abre);
+    fv(r, 'preco').placeholder = m && m.preco ? m.preco.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0,00';
+    return !!(m && m.preco && !fv(r, 'preco').value.trim());
+  }
   function pedSync(){
-    var m = doModelo($('p-peca').value, pQtd(), $('p-canal').value);
-    if (!tempoManual) poeTempo(m ? m.horas : 0);
-    $('pPecaHint').textContent = m ? 'Modelo salvo: tempo e preço preenchidos.' : $('p-peca').value.trim() ? 'Não está em Modelos salvos. Dá para usar assim mesmo.' : '';
-    $('p-preco').placeholder = m && m.preco ? num2.format(m.preco) : '0,00';
-    $('pPrecoHint').textContent = m && m.preco ? 'Vazio usa o preço sugerido.' : '';
-    // Expected day: hours ahead in the queue plus this order.
-    var h = pHoras(), el = $('pPrev'), ent = $('p-entrega').value, dentro = !pedAtual || naProducao(pedAtual), antes = 0;
-    var fila = pedidos.filter(naProducao), pos = pedAtual ? fila.indexOf(pedAtual) : posicaoNova(fila, $('p-criado').value || hoje());
-    fila.slice(0, pos).forEach(function(p){ antes += p.horas || 0; });
-    var pr = h > 0 && dentro && pos >= 0 ? diaPronto(antes + h) : null;
-    el.hidden = !pr; if (!pr) return;
-    el.innerHTML = 'São ' + fmtTime(h) + ' de impressão. Pela fila, fica pronto por volta de <b>' + comSemana(pr) + '</b>. ' +
-      (!ent ? '<button class="link" type="button" id="pUsar" data-d="' + pr + '">Usar essa data</button>'
-        : pr > ent ? '<b class="neg">Pode não dar tempo até ' + curta(ent) + '.</b>' : '<b class="pos">Dá tempo.</b>');
+    var rows = pRows(), sug = false;
+    rows.forEach(function(r, k){
+      if (itemSync(r)) sug = true;
+      r.querySelector('[data-tit]').textContent = rows.length > 1 ? 'Produto ' + (k + 1) : 'Produto';
+      r.querySelector('[data-idel]').hidden = rows.length < 2;
+    });
+    $('pPrecoHint').textContent = sug ? 'Preço vazio usa o sugerido.' : '';
+    // Total, and expected day: hours ahead in the queue plus this order.
+    var its = rows.filter(function(r){ return !rVazia(r); }).map(rItem), tem = its.length > 0;
+    var ped = Object.assign({ canal: $('p-canal').value, mais: its.slice(1) }, its[0]);
+    var tot = tem ? totalPed(ped) : null, h = tem ? somaItens(ped, 'horas') : 0, q = tem ? somaItens(ped, 'qtd') : 0;
+    var el = $('pPrev'), ent = $('p-entrega').value, antes = 0;
+    var fila = pedidos.filter(naProducao), pos = pedAtual ? fila.indexOf(pedAtual) : -1;
+    if (pos < 0) pos = posicaoNova(fila, $('p-criado').value || hoje());
+    fila.slice(0, pos).forEach(function(p){ antes += somaItens(p, 'horas'); });
+    var pr = h > 0 && $('p-status').value !== 'pronto' ? diaPronto(antes + h) : null;
+    el.hidden = !pr && tot == null; if (el.hidden) return;
+    el.innerHTML = (tot != null ? 'Total de <b>' + money(tot) + '</b>' + (q > 1 ? ' por ' + q + ' peças' : '') + '. ' : '') +
+      (pr ? 'São ' + fmtTime(h) + ' de impressão. Pela fila, fica pronto por volta de <b>' + comSemana(pr) + '</b>. ' +
+        (!ent ? '<button class="link" type="button" id="pUsar" data-d="' + pr + '">Usar essa data</button>'
+          : pr > ent ? '<b class="neg">Pode não dar tempo até ' + curta(ent) + '.</b>' : '<b class="pos">Dá tempo.</b>') : '');
   }
+  function poeFoto(el, foto){ var fc = fotoCss(foto); el.hidden = !fc; el.setAttribute('style', fc); }
+
+  /* model picker with photos (a native datalist can't show images); `r` is the product block it belongs to */
+  var sel = -1, semAcento = function(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+  var listaDe = function(r){ return r.querySelector('.plist'); };
+  function abreLista(r, digitando){
+    var v = fv(r, 'peca').value.trim(), atual = saved[modeloIdx(v)], ws = atual && !digitando ? [] : semAcento(v).split(/\s+/);  // opening on a chosen model shows the whole list again
+    var ul = listaDe(r), ach = saved.filter(function(m){ var nm = semAcento(m.modelo.nome); return nm && ws.every(function(w){ return nm.indexOf(w) >= 0; }); });
+    if (digitando && atual) ach = [atual].concat(ach.filter(function(m){ return m !== atual; }));  // so arrow + Enter picks the name just typed
+    ul.innerHTML = ach.map(function(m, i){
+      var fc = fotoCss(m.modelo.foto);
+      return '<li role="option" id="' + ul.id + 'o' + i + '" aria-selected="false" data-nome="' + esc(m.modelo.nome) + '">' +
+        (fc ? '<span class="thumb" style="' + fc + '"></span>' : '<span class="thumb vazia"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg></span>') + '<span>' + esc(m.modelo.nome) + '</span></li>';
+    }).join('');
+    ul.hidden = !ach.length; fv(r, 'peca').setAttribute('aria-expanded', ach.length ? 'true' : 'false'); marca(r, atual && !digitando ? ach.indexOf(atual) : -1);
+    if (ach.length) ul.scrollIntoView({ block: 'nearest' });
+  }
+  function fechaLista(r){ listaDe(r).hidden = true; fv(r, 'peca').setAttribute('aria-expanded', 'false'); marca(r, -1); }
+  function marca(r, i, quieto){
+    var lis = listaDe(r).children; sel = i;
+    [].forEach.call(lis, function(li, k){ li.setAttribute('aria-selected', k === i ? 'true' : 'false'); if (k === i && !quieto) li.scrollIntoView({ block: 'nearest' }); });
+    if (i >= 0) fv(r, 'peca').setAttribute('aria-activedescendant', lis[i].id); else fv(r, 'peca').removeAttribute('aria-activedescendant');
+  }
+  function escolhe(r, li){ fv(r, 'peca').value = li.dataset.nome; delete r.dataset.manual; delete r.dataset.abre; $('pErr').textContent = ''; fechaLista(r); pedSync(); }
+  var daPeca = function(e){ return e.target.dataset.f === 'peca' ? e.target.closest('.pitem') : null; };
+  $('pItens').addEventListener('focusin', function(e){ var r = daPeca(e); if (r) abreLista(r); });
+  $('pItens').addEventListener('focusout', function(e){ var r = daPeca(e); if (r) fechaLista(r); });
+  $('pItens').addEventListener('input', function(e){ var r = daPeca(e); if (r) abreLista(r, true); });
+  $('pItens').addEventListener('keydown', function(e){
+    var r = daPeca(e); if (!r) return;
+    var ul = listaDe(r), ab = !ul.hidden, q = ul.children.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!ab) { abreLista(r); q = ul.children.length; } if (!q) return;
+      marca(r, e.key === 'ArrowDown' ? (sel + 1) % q : sel <= 0 ? q - 1 : sel - 1);
+    }
+    else if (e.key === 'Enter' && ab && sel >= 0) { e.preventDefault(); escolhe(r, ul.children[sel]); }
+    else if (e.key === 'Escape' && ab) { e.preventDefault(); e.stopPropagation(); fechaLista(r); }
+  });
+  $('pItens').addEventListener('mousedown', function(e){ if (e.target.closest('.plist')) e.preventDefault(); });  // keep the focus in the field
+  $('pItens').addEventListener('mousemove', function(e){
+    var li = e.target.closest('.plist li'), i = li ? [].indexOf.call(li.parentNode.children, li) : -1;
+    if (i >= 0 && i !== sel) marca(li.closest('.pitem'), i, true);
+  });
+  $('pItens').addEventListener('click', function(e){
+    var r = e.target.closest('.pitem'), li = e.target.closest('.plist li'), b = e.target.closest('button'); if (!r) return;
+    if (li) escolhe(r, li);
+    else if (e.target.dataset.f === 'peca') { if (listaDe(r).hidden) abreLista(r); }
+    else if (!b) return;
+    else if (b.dataset.pstep) { fv(r, 'qtd').value = Math.max(1, rQtd(r) + (+b.dataset.pstep)); pedSync(); }
+    else if (b.dataset.mudar != null) { r.dataset.abre = '1'; pedSync(); fv(r, 'h').focus(); }
+    else if (b.dataset.idel != null) { r.remove(); $('pErr').textContent = ''; pedSync(); }
+  });
+  $('pAddItem').onclick = function(){ var r = addItem(); pedSync(); fv(r, 'peca').focus(); };
+
   // Where an order placed on `criado` goes: after every order made on that day or before.
   function posicaoNova(lista, criado){ var i = lista.length; while (i > 0 && lista[i - 1].criado > criado) i--; return i; }
   function openPed(p, pre){
     var cs = state.cfg.canais, v = p || pre || {};
     pedAtual = p || null;
     $('pedTitle').textContent = p ? 'Editar pedido' : 'Novo pedido';
-    $('pPecaSug').innerHTML = saved.map(function(m){ return '<option value="' + esc(m.modelo.nome) + '">'; }).join('');
     var clis = {}; pedidos.forEach(function(x){ if (x.cliente) clis[x.cliente] = 1; });
     $('pCliSug').innerHTML = Object.keys(clis).sort().map(function(k){ return '<option value="' + esc(k) + '">'; }).join('');
     $('p-canal').innerHTML = cs.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.nome || 'Canal sem nome') + '</option>'; }).join('') || '<option value="">Nenhum canal</option>';
     if (byId(cs, v.canal)) $('p-canal').value = v.canal; else if (byId(cs, state.ultimoCanal)) $('p-canal').value = state.ultimoCanal;
-    $('p-cliente').value = v.cliente || ''; $('p-peca').value = v.peca || ''; $('p-qtd').value = v.qtd || 1;
-    $('p-entrega').value = v.entrega || ''; $('p-criado').value = v.criado || hoje(); $('p-obs').value = v.obs || '';
-    $('p-preco').value = v.preco > 0 ? precoStr(v.preco) : ''; $('p-pago').value = v.pago > 0 ? precoStr(v.pago) : '';
-    $('p-status').value = v.status || 'fila';
-    var m = p ? doModelo(p.peca, p.qtd, p.canal) : null;
-    tempoManual = !!p && p.horas > 0 && !(m && Math.abs(m.horas - p.horas) < 0.02);
-    if (tempoManual) poeTempo(p.horas);
-    $('pDel').hidden = !p; desarma($('pDel')); $('pMais').hidden = !!p; $('pErr').textContent = ''; $('pMore').open = !!p;
+    $('p-cliente').value = v.cliente || ''; $('p-entrega').value = v.entrega || ''; $('p-criado').value = v.criado || hoje(); $('p-obs').value = v.obs || '';
+    $('p-pago').value = v.pago > 0 ? precoStr(v.pago) : ''; $('p-status').value = v.status || 'fila';
+    $('pItens').innerHTML = ''; itensDe(v).forEach(function(it){ addItem(it); });
+    $('pDel').hidden = !p; desarma($('pDel')); $('pErr').textContent = ''; $('pMore').open = !!p;
     pedSync();
     if (!$('pedDlg').open) $('pedDlg').showModal();
-    $(p || !v.cliente ? 'p-cliente' : 'p-peca').focus();
+    $('pedDlg').scrollTop = 0; $('p-cliente').focus();
   }
   function salvaForm(){
-    var peca = $('p-peca').value.trim(), criado = $('p-criado').value || hoje(), ent = $('p-entrega').value;
-    if (!peca) { $('pErr').textContent = 'Falta dizer qual é a peça.'; $('p-peca').focus(); return null; }
+    var rows = pRows().filter(function(r){ return !rVazia(r); }), criado = $('p-criado').value || hoje(), ent = $('p-entrega').value;
+    var falta = rows.length ? rows.filter(function(r){ return !fv(r, 'peca').value.trim(); })[0] : pRows()[0];
+    if (falta) { $('pErr').textContent = 'Falta dizer qual é o produto.'; fv(falta, 'peca').focus(); return null; }
     if (ent && ent < criado) { $('pErr').textContent = 'A entrega está antes da data do pedido. Confira as datas.'; $('p-entrega').focus(); return null; }
-    var m = doModelo(peca, pQtd(), $('p-canal').value), preco = r2(n($('p-preco').value));
-    var d = { criado: criado, cliente: $('p-cliente').value.trim(), peca: peca, qtd: pQtd(), entrega: ent, obs: $('p-obs').value.trim(),
-      preco: preco > 0 ? preco : (m && m.preco) || 0, pago: Math.max(0, r2(n($('p-pago').value))), canal: $('p-canal').value, horas: pHoras(), status: $('p-status').value };
+    var its = rows.map(rItem), um = its[0];
+    var d = { criado: criado, cliente: $('p-cliente').value.trim(), peca: um.peca, qtd: um.qtd, entrega: ent, obs: $('p-obs').value.trim(),
+      preco: um.preco, pago: Math.max(0, r2(n($('p-pago').value))), canal: $('p-canal').value, horas: um.horas, status: $('p-status').value };
     var p = pedAtual && byId(pedidos, pedAtual.id), mudouDia = !p || p.criado !== criado;
     if (p) Object.assign(p, d); else p = Object.assign({ id: pedAtual ? pedAtual.id : uid() }, d);
+    if (um.vendaId) p.vendaId = um.vendaId; else delete p.vendaId;
+    if (its.length > 1) p.mais = its.slice(1); else delete p.mais;
     // The queue position only changes when the order date does, so manual moves are kept.
     if (mudouDia) { pedidos = pedidos.filter(function(x){ return x !== p; }); pedidos.splice(posicaoNova(pedidos, criado), 0, p); }
     salvaPedidos();
@@ -1531,29 +1676,28 @@ body.has-mbar .snack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   $('pNew').onclick = function(){ openPed(null); };
   $('pCancel').onclick = function(){ $('pedDlg').close(); };
   $('pDel').onclick = function(){ var p = pedAtual; confirma(this, 'Clique para confirmar', function(){ $('pedDlg').close(); tiraPedido(p); }); };
-  $('pMais').onclick = function(){
-    var p = salvaForm(); if (!p) return;
-    openPed(null, { cliente: p.cliente, entrega: p.entrega, criado: p.criado, canal: p.canal });
-    $('pPecaHint').textContent = '"' + p.peca + '" salvo. Qual é a próxima peça?';
-  };
   $('pedForm').addEventListener('submit', function(e){
     e.preventDefault();
     var novo = !pedAtual, p = salvaForm(); if (!p) return;
     $('pedDlg').close(); toast((novo ? 'Pedido salvo.' : 'Pedido atualizado.') + ondeFicou(p));
   });
   $('pedForm').addEventListener('input', function(e){
-    if (e.target.id === 'p-h' || e.target.id === 'p-min') tempoManual = !!($('p-h').value || $('p-min').value);
+    var r = e.target.closest('.pitem'), f = e.target.dataset.f;
+    if (f === 'h' || f === 'min') {
+      // Emptying both fields goes back to the model's time on the next change.
+      if (!fv(r, 'h').value && !fv(r, 'min').value) { delete r.dataset.manual; r.dataset.abre = '1'; return; }
+      r.dataset.manual = '1';
+    }
     $('pErr').textContent = '';
     if (e.target.id !== 'p-obs') pedSync();
   });
   $('pedForm').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pstep) { $('p-qtd').value = Math.max(1, pQtd() + (+b.dataset.pstep)); pedSync(); }
-    else if (b.id === 'pUsar') { $('p-entrega').value = b.dataset.d; pedSync(); }
+    if (b.id === 'pUsar') { $('p-entrega').value = b.dataset.d; pedSync(); }
     else if (b.id === 'pPagoTudo') {
-      var m = doModelo($('p-peca').value, pQtd(), $('p-canal').value), pr = n($('p-preco').value) || (m && m.preco) || 0;
-      if (!(pr > 0)) { $('pErr').textContent = 'Preencha o preço primeiro.'; $('p-preco').focus(); return; }
-      $('p-pago').value = precoStr(totalPed({ preco: pr, qtd: pQtd(), canal: $('p-canal').value }));
+      var its = pRows().filter(function(r){ return !rVazia(r); }).map(rItem);
+      if (!its.length || its.some(function(it){ return !(it.preco > 0); })) { $('pErr').textContent = 'Preencha o preço de todos os produtos primeiro.'; return; }
+      $('p-pago').value = precoStr(totalPed(Object.assign({ canal: $('p-canal').value, mais: its.slice(1) }, its[0])));
     }
   });
   // "faltam N dias" must be right when the page stays open overnight.
